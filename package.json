@@ -1,0 +1,56 @@
+{
+  "name": "ai-usage-timer",
+  "displayName": "Claude & Codex Usage Timer",
+  "description": "Shows Claude Code and Codex subscription usage and reset countdowns in the VS Code status bar.",
+  "publisher": "local",
+  "version": "0.1.3",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arsso/vscode-ai-timer.git"
+  },
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "main": "./src/extension.js",
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": true
+  },
+  "scripts": {
+    "test": "node --test",
+    "package": "npx --yes --package @vscode/vsce vsce package --no-dependencies"
+  },
+  "contributes": {
+    "commands": [
+      { "command": "aiUsageTimer.show", "category": "AI Usage", "title": "Show Limits" },
+      { "command": "aiUsageTimer.refresh", "category": "AI Usage", "title": "Refresh Now" }
+    ],
+    "configuration": {
+      "title": "AI Usage Timer",
+      "properties": {
+        "aiUsageTimer.refreshMinutes": {
+          "type": "integer",
+          "default": 5,
+          "minimum": 2,
+          "maximum": 60,
+          "scope": "application",
+          "description": "How often to refresh subscription limits, in minutes."
+        },
+        "aiUsageTimer.claudePath": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Absolute path to the Claude Code executable. Leave blank to detect it automatically."
+        },
+        "aiUsageTimer.codexPath": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Absolute path to the Codex executable. Leave blank to detect it automatically."
+        }
+      }
+    }
+  }
+}
