@@ -73,9 +73,13 @@ function render(state, now) {
 }
 
 function activate(context) {
-  function createStatusItem(id, name, priority) {
+  const claudeColor = new vscode.ThemeColor('aiUsageTimer.claudeForeground');
+  const codexColor = new vscode.ThemeColor('aiUsageTimer.codexForeground');
+
+  function createStatusItem(id, name, priority, color) {
     const item = vscode.window.createStatusBarItem(`aiUsageTimer.${id}`, vscode.StatusBarAlignment.Right, priority);
     item.name = name;
+    item.color = color;
     item.command = 'aiUsageTimer.show';
     context.subscriptions.push(item);
     return item;
@@ -84,12 +88,12 @@ function activate(context) {
   const providers = [
     {
       id: 'claude', name: 'Claude', extensionId: 'anthropic.claude-code', read: readClaude,
-      item: createStatusItem('claude', 'Claude subscription usage', 30),
-      weeklyItem: createStatusItem('claudeWeekly', 'Claude weekly usage', 29)
+      item: createStatusItem('claude', 'Claude subscription usage', 30, claudeColor),
+      weeklyItem: createStatusItem('claudeWeekly', 'Claude weekly usage', 29, claudeColor)
     },
     {
       id: 'codex', name: 'Codex', extensionId: 'openai.chatgpt', read: readCodex,
-      item: createStatusItem('codex', 'Codex subscription usage', 28)
+      item: createStatusItem('codex', 'Codex subscription usage', 28, codexColor)
     }
   ].map(provider => ({ ...provider, windows: [], error: null, request: null, updatedAt: null, nextRead: 0 }));
   let lifetime = new AbortController();

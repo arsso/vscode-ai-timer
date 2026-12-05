@@ -4,7 +4,7 @@
   "description": "Shows Claude Code and Codex subscription usage and reset countdowns in the VS Code status bar.",
   "icon": "icon.png",
   "publisher": "arsso",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "repository": {
     "type": "git",
@@ -24,6 +24,28 @@
     "package": "npx --yes --package @vscode/vsce vsce package --no-dependencies"
   },
   "contributes": {
+    "colors": [
+      {
+        "id": "aiUsageTimer.claudeForeground",
+        "description": "Foreground color of Claude usage indicators in the status bar.",
+        "defaults": {
+          "dark": "#FFB36B",
+          "light": "#9A4318",
+          "highContrast": "#FFB36B",
+          "highContrastLight": "#73370F"
+        }
+      },
+      {
+        "id": "aiUsageTimer.codexForeground",
+        "description": "Foreground color of the Codex usage indicator in the status bar.",
+        "defaults": {
+          "dark": "#82D2FF",
+          "light": "#005D91",
+          "highContrast": "#82D2FF",
+          "highContrastLight": "#004E79"
+        }
+      }
+    ],
     "commands": [
       { "command": "aiUsageTimer.show", "category": "AI Usage", "title": "Show Limits" },
       { "command": "aiUsageTimer.refresh", "category": "AI Usage", "title": "Refresh Now" }

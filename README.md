@@ -2,7 +2,7 @@
 
 See your Claude Code and Codex subscription usage and reset countdowns in the VS Code status bar. For example, `Claude 5h 11% · 2h 25m` means you have used 11% of your five-hour allowance and it resets in 2 hours and 25 minutes.
 
-Claude's five-hour and weekly limits each have a status bar indicator when available. Hover over an indicator or click it to see details, including model-specific limits, the remaining allowance, and the local reset date and time. Run **AI Usage: Refresh Now** to fetch usage on demand. Usage refreshes every five minutes by default, and countdowns update between refreshes.
+Claude's five-hour and weekly limits each have an orange indicator when available. The Codex indicator is blue. Hover over an indicator or click it to see details, including model-specific limits, the remaining allowance, and the local reset date and time. Run **AI Usage: Refresh Now** to fetch usage on demand. Usage refreshes every five minutes by default, and countdowns update between refreshes.
 
 ## Installation
 
@@ -14,6 +14,8 @@ VS Code Settings Sync can install the Marketplace version on your other computer
 The extension finds the CLIs in standard system locations or in the official VS Code extensions. For custom installs, set `aiUsageTimer.claudePath` and `aiUsageTimer.codexPath` to absolute executable paths in your user settings.
 
 Set `aiUsageTimer.refreshMinutes` in your user settings to change the refresh interval. Verified on macOS with Claude Code 2.1.332 and Codex CLI 0.166.0.
+
+To customize the status bar colors, set `aiUsageTimer.claudeForeground` and `aiUsageTimer.codexForeground` inside `workbench.colorCustomizations`.
 
 ## Data sources
 
