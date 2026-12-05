@@ -6,9 +6,10 @@ Claude's five-hour and weekly limits each have a status bar indicator when avail
 
 ## Installation
 
-1. Download the `.vsix` file from the [latest GitHub release](https://github.com/arsso/vscode-ai-timer/releases/latest).
-2. In VS Code 1.90 or later, open the Extensions menu, select **Install from VSIX…**, and choose the downloaded file. You can also run `code --install-extension` with the path to the file.
-3. Sign in to your subscription accounts in Claude Code and Codex CLI. If needed, run `claude auth login` and `codex login` in a terminal.
+1. In VS Code 1.90 or later, search Extensions for `arsso.ai-usage-timer` and select **Install**. You can also run `code --install-extension arsso.ai-usage-timer`. [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=arsso.ai-usage-timer)
+2. Sign in to your subscription accounts in Claude Code and Codex CLI. If needed, run `claude auth login` and `codex login` in a terminal.
+
+VS Code Settings Sync can install the Marketplace version on your other computers when extension sync is enabled. If you previously installed the `local.ai-usage-timer` VSIX, uninstall that copy after installing the Marketplace version to avoid duplicate indicators.
 
 The extension finds the CLIs in standard system locations or in the official VS Code extensions. For custom installs, set `aiUsageTimer.claudePath` and `aiUsageTimer.codexPath` to absolute executable paths in your user settings.
 

@@ -2,8 +2,8 @@
   "name": "ai-usage-timer",
   "displayName": "Claude & Codex Usage Timer",
   "description": "Shows Claude Code and Codex subscription usage and reset countdowns in the VS Code status bar.",
-  "publisher": "local",
-  "version": "0.1.3",
+  "publisher": "arsso",
+  "version": "0.1.4",
   "private": true,
   "repository": {
     "type": "git",
