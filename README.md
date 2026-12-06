@@ -1,8 +1,8 @@
-# Claude & Codex Usage Timer
+# AI Usage Timer
 
-See your Claude Code and Codex subscription usage and reset countdowns in the VS Code status bar. For example, `Claude 5h 11% · 2h 25m` means you have used 11% of your five-hour allowance and it resets in 2 hours and 25 minutes.
+See AI usage and reset countdowns in the VS Code status bar. A provider icon followed by `5h 11% · 2h 25m` means you have used 11% of your five-hour allowance and it resets in 2 hours and 25 minutes.
 
-Claude's five-hour and weekly limits each have an orange indicator when available. The Codex indicator is blue. Hover over an indicator or click it to see details, including model-specific limits, the remaining allowance, and the local reset date and time. Run **AI Usage: Refresh Now** to fetch usage on demand. Usage refreshes every five minutes by default, and countdowns update between refreshes.
+Claude and Codex appear by default. Run **AI Usage: Manage Providers** to open the Settings tab and choose which providers to show. You can also reach this command by clicking any indicator. Hover or click to see provider names, remaining allowances, and reported reset times. In the focused VS Code window, enabled providers refresh every five minutes by default. Countdown updates use the last reported reset times.
 
 ## Installation
 
@@ -15,13 +15,19 @@ The extension finds the CLIs in standard system locations or in the official VS 
 
 Set `aiUsageTimer.refreshMinutes` in your user settings to change the refresh interval. Verified on macOS with Claude Code 2.1.332 and Codex CLI 0.166.0.
 
-To customize the status bar colors, set `aiUsageTimer.claudeForeground` and `aiUsageTimer.codexForeground` inside `workbench.colorCustomizations`.
+To customize the status bar colors, set `aiUsageTimer.claudeForeground`, `aiUsageTimer.codexForeground`, `aiUsageTimer.geminiForeground`, `aiUsageTimer.copilotForeground`, or `aiUsageTimer.kiloForeground` inside `workbench.colorCustomizations`.
+
+## Optional providers
+
+- **Gemini.** Enable Gemini in **Manage Providers** and run **AI Usage: Set Up Gemini**. Choose **Copy Setting** and add the copied `statusLine` block to `~/.gemini/antigravity-cli/settings.json`. With Node.js available on your terminal PATH, restart Antigravity CLI and run `/usage`. The indicator updates when the CLI reports Gemini quota. It reads the most recent quota report while the CLI is closed. [Antigravity status line](https://antigravity.google/docs/cli/statusline/)
+- **GitHub Copilot.** Enable GitHub Copilot in **Manage Providers** and run **AI Usage: Connect Copilot**. Approve access to your GitHub account in VS Code. The extension reads Copilot entitlements for that account through the endpoint used by VS Code. [GitHub Copilot usage in VS Code](https://docs.github.com/en/copilot/how-tos/manage-and-track-spending/monitor-ai-usage)
+- **Kilo Code.** Enable Kilo Code in **Manage Providers** and run **AI Usage: Connect Kilo Code**. Paste the API token from your personal Kilo profile into the masked VS Code prompt. The indicator reads the remaining credit balance in USD. Run **AI Usage: Disconnect Kilo Code** to remove the token from VS Code Secret Storage. [Kilo Code authentication](https://kilo.ai/docs/getting-started/setup-authentication)
 
 ## Data sources
 
 The extension reads Claude Code usage with the local `/usage` command and disables model turns and tools. Changes to the command output across CLI versions can affect the usage or reset times the extension can read. Codex usage comes from the `account/rateLimits/read` App Server method. Both use your existing CLI sessions. [Claude Code commands](https://code.claude.com/docs/en/commands) · [Codex App Server](https://developers.openai.com/codex/app-server)
 
-If a refresh fails, the indicator displays the last known usage with a warning. After the reported reset time passes, the indicator waits for an updated value. The extension does not save subscription data, prompts, or credentials.
+If a refresh fails, the tooltip identifies the last known usage. After a reported reset time passes, the indicator waits for an updated value. The Gemini bridge saves the most recent quota percentages, reset times, and capture time in local VS Code extension storage. Kilo Code tokens are stored in VS Code Secret Storage. The extension does not store prompts or transcripts.
 
 ## Development
 

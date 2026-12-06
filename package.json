@@ -1,10 +1,10 @@
 {
   "name": "ai-usage-timer",
-  "displayName": "Claude & Codex Usage Timer",
-  "description": "Shows Claude Code and Codex subscription usage and reset countdowns in the VS Code status bar.",
+  "displayName": "AI Usage Timer",
+  "description": "Shows AI usage limits, reset countdowns, and credit balances in the VS Code status bar.",
   "icon": "icon.png",
   "publisher": "arsso",
-  "version": "0.1.6",
+  "version": "0.2.0",
   "private": true,
   "repository": {
     "type": "git",
@@ -24,6 +24,24 @@
     "package": "npx --yes --package @vscode/vsce vsce package --no-dependencies"
   },
   "contributes": {
+    "icons": {
+      "ai-usage-claude": {
+        "description": "Claude status bar icon",
+        "default": { "fontPath": "./assets/provider-icons.woff", "fontCharacter": "\\E001" }
+      },
+      "ai-usage-codex": {
+        "description": "Codex status bar icon",
+        "default": { "fontPath": "./assets/provider-icons.woff", "fontCharacter": "\\E002" }
+      },
+      "ai-usage-gemini": {
+        "description": "Gemini status bar icon",
+        "default": { "fontPath": "./assets/provider-icons.woff", "fontCharacter": "\\E003" }
+      },
+      "ai-usage-kilo": {
+        "description": "Kilo Code status bar icon",
+        "default": { "fontPath": "./assets/provider-icons.woff", "fontCharacter": "\\E004" }
+      }
+    },
     "colors": [
       {
         "id": "aiUsageTimer.claudeForeground",
@@ -44,15 +62,85 @@
           "highContrast": "#82D2FF",
           "highContrastLight": "#004E79"
         }
+      },
+      {
+        "id": "aiUsageTimer.geminiForeground",
+        "description": "Foreground color of Gemini usage indicators in the status bar.",
+        "defaults": {
+          "dark": "#C9AAFF",
+          "light": "#693BA2",
+          "highContrast": "#D9C4FF",
+          "highContrastLight": "#552881"
+        }
+      },
+      {
+        "id": "aiUsageTimer.copilotForeground",
+        "description": "Foreground color of the GitHub Copilot usage indicator in the status bar.",
+        "defaults": {
+          "dark": "#74DDB1",
+          "light": "#006644",
+          "highContrast": "#97F2CD",
+          "highContrastLight": "#004D32"
+        }
+      },
+      {
+        "id": "aiUsageTimer.kiloForeground",
+        "description": "Foreground color of the Kilo Code credit balance in the status bar.",
+        "defaults": {
+          "dark": "#F8F676",
+          "light": "#6F5500",
+          "highContrast": "#FFF38B",
+          "highContrastLight": "#624700"
+        }
       }
     ],
     "commands": [
       { "command": "aiUsageTimer.show", "category": "AI Usage", "title": "Show Limits" },
-      { "command": "aiUsageTimer.refresh", "category": "AI Usage", "title": "Refresh Now" }
+      { "command": "aiUsageTimer.refresh", "category": "AI Usage", "title": "Refresh Now" },
+      { "command": "aiUsageTimer.manageProviders", "category": "AI Usage", "title": "Manage Providers" },
+      { "command": "aiUsageTimer.setupGemini", "category": "AI Usage", "title": "Set Up Gemini" },
+      { "command": "aiUsageTimer.connectCopilot", "category": "AI Usage", "title": "Connect Copilot" },
+      { "command": "aiUsageTimer.connectKilo", "category": "AI Usage", "title": "Connect Kilo Code" },
+      { "command": "aiUsageTimer.disconnectKilo", "category": "AI Usage", "title": "Disconnect Kilo Code" }
     ],
     "configuration": {
       "title": "AI Usage Timer",
       "properties": {
+        "aiUsageTimer.providers.claude": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Show Claude Code subscription limits in the status bar.",
+          "order": 1
+        },
+        "aiUsageTimer.providers.codex": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Show Codex subscription limits in the status bar.",
+          "order": 2
+        },
+        "aiUsageTimer.providers.gemini": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Show Gemini quotas from Antigravity CLI. Run AI Usage: Set Up Gemini to connect its status line.",
+          "order": 3
+        },
+        "aiUsageTimer.providers.copilot": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Show GitHub Copilot usage. Run AI Usage: Connect Copilot to grant access to your GitHub session.",
+          "order": 4
+        },
+        "aiUsageTimer.providers.kilo": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Show your personal Kilo Code credit balance. Run AI Usage: Connect Kilo Code to add your API token.",
+          "order": 5
+        },
         "aiUsageTimer.refreshMinutes": {
           "type": "integer",
           "default": 5,
