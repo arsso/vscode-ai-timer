@@ -2,6 +2,8 @@
 
 See AI usage and reset countdowns in the VS Code status bar. Claude shows how much of the allowance you used, such as `5h 13% used`. Codex shows how much you have left, such as `Weekly 66% left`, to match its Usage page.
 
+![VS Code demo with example data. Click a status bar indicator to see Claude and Codex usage, remaining quota, and reset times.](assets/vscode-usage-demo.gif)
+
 Claude and Codex appear by default. Run **AI Usage: Manage Providers** to open the Settings tab and choose which providers to show. You can also reach this command by clicking any indicator. Hover or click to see both the used and remaining percentages and the reported reset times. In the focused VS Code window, enabled providers refresh every five minutes by default. Countdown updates use the last reported reset times.
 
 ## Installation
