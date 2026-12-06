@@ -1,6 +1,6 @@
 # AI Usage Timer
 
-See AI usage and reset countdowns in the VS Code status bar. Claude shows how much of the allowance you used, such as `5h 13% used`. Codex shows how much you have left, such as `Weekly 66% left`, to match its Usage page.
+See your remaining AI quota and reset countdowns in the VS Code status bar. The percentage shows how much of the allowance is left, such as `5h 87% left` or `Weekly 66% left`.
 
 ![VS Code demo with example data. Click a status bar indicator to see Claude and Codex usage, remaining quota, and reset times.](assets/vscode-usage-demo.gif)
 

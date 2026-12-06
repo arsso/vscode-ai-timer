@@ -4,7 +4,7 @@
   "description": "Shows AI usage limits, reset countdowns, and credit balances in the VS Code status bar.",
   "icon": "icon.png",
   "publisher": "arsso",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "repository": {
     "type": "git",

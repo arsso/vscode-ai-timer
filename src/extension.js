@@ -13,26 +13,26 @@ const dateTime = new Intl.DateTimeFormat('en-US', {
 });
 const percent = value => `${number.format(value)}%`;
 
-function usageText(used, showRemaining) {
-  return showRemaining ? `${percent(Math.max(0, 100 - used))} left` : `${percent(used)} used`;
+function remainingText(used) {
+  return `${percent(Math.min(100, Math.max(0, 100 - used)))} left`;
 }
 
-function describeWindow(window, now, showRemaining) {
+function describeWindow(window, now) {
   if (window.balance !== undefined) return 'Personal account';
   const { used, resetsAt } = window;
-  const complementaryUsage = usageText(used, !showRemaining);
-  if (resetsAt === null) return `${complementaryUsage} · Reset time unavailable.`;
+  const usage = `${percent(used)} used`;
+  if (resetsAt === null) return `${usage} · Reset time unavailable.`;
   const date = dateTime.format(resetsAt);
   return resetsAt <= now
     ? `Last reported reset ${date} · Waiting for updated usage`
-    : `${complementaryUsage} · Resets ${date} · ${countdown(resetsAt, now)} until reset`;
+    : `${usage} · Resets ${date} · ${countdown(resetsAt, now)} until reset`;
 }
 
-function statusText(window, now, showRemaining) {
+function statusText(window, now) {
   if (window.balance !== undefined) return usd.format(window.balance);
   const prefix = window.label;
   if (window.resetsAt !== null && window.resetsAt <= now) return `${prefix} · Pending`;
-  const usage = `${prefix} ${usageText(window.used, showRemaining)}`;
+  const usage = `${prefix} ${remainingText(window.used)}`;
   if (window.resetsAt === null) return usage;
   return `${usage} · ${countdown(window.resetsAt, now)}`;
 }
@@ -44,14 +44,14 @@ function stateMessage(state) {
   return 'Waiting for usage data.';
 }
 
-function windowLabel(window, now, showRemaining) {
+function windowLabel(window, now) {
   if (window.balance !== undefined) return `${window.label} · ${usd.format(window.balance)}`;
   const expired = window.resetsAt !== null && window.resetsAt <= now;
-  return `${window.label} · ${usageText(window.used, showRemaining)}${expired ? ' (last reported)' : ''}`;
+  return `${window.label} · ${remainingText(window.used)}${expired ? ' (last reported)' : ''}`;
 }
 
 function renderItem(item, state, window, now, tooltip) {
-  const label = window ? statusText(window, now, state.showRemaining) : state.error ? 'Usage unavailable' : 'Loading';
+  const label = window ? statusText(window, now) : state.error ? 'Usage unavailable' : 'Loading';
   const text = window ? label : state.error ? '—' : '…';
   item.text = `$(${state.icon}) ${text}`;
   item.accessibilityInformation = { label: `${state.name} ${label}`, role: 'button' };
@@ -68,9 +68,9 @@ function render(state, now) {
   const tooltip = new vscode.MarkdownString();
   tooltip.appendMarkdown(`**${state.name} usage**\n\n`);
   for (const window of state.windows) {
-    tooltip.appendText(windowLabel(window, now, state.showRemaining));
+    tooltip.appendText(windowLabel(window, now));
     tooltip.appendMarkdown('  \n');
-    tooltip.appendText(describeWindow(window, now, state.showRemaining));
+    tooltip.appendText(describeWindow(window, now));
     tooltip.appendMarkdown('\n\n');
   }
   tooltip.appendText(stateMessage(state));
@@ -112,7 +112,7 @@ function activate(context) {
 
   const providers = [
     { id: 'claude', name: 'Claude', icon: 'ai-usage-claude', read: cliReader('claude', 'anthropic.claude-code', readClaude), weekly: true },
-    { id: 'codex', name: 'Codex', icon: 'ai-usage-codex', read: cliReader('codex', 'openai.chatgpt', readCodex), showRemaining: true },
+    { id: 'codex', name: 'Codex', icon: 'ai-usage-codex', read: cliReader('codex', 'openai.chatgpt', readCodex) },
     {
       id: 'gemini', name: 'Gemini', icon: 'ai-usage-gemini', weekly: true,
       read: (_, signal) => readGemini(storagePath, signal),
@@ -258,10 +258,7 @@ function activate(context) {
         if (!state.enabled) continue;
         items.push({ label: state.name, kind: vscode.QuickPickItemKind.Separator });
         for (const window of state.windows) {
-          items.push({
-            label: windowLabel(window, now, state.showRemaining),
-            detail: describeWindow(window, now, state.showRemaining)
-          });
+          items.push({ label: windowLabel(window, now), detail: describeWindow(window, now) });
         }
         items.push({ label: stateMessage(state) });
         if (state.error && state.setup) items.push(state.setup);
