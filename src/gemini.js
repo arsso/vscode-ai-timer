@@ -22,6 +22,18 @@ function parseGeminiLimits(payload, capturedAt = Date.now()) {
   return windows.sort((a, b) => priority(a) - priority(b));
 }
 
+// Output of `agy usage --json`: quota groups whose buckets match the status-line payload's quota entries.
+function parseAntigravityUsage(response, capturedAt = Date.now()) {
+  if (response?.status !== 'SUCCESS' || response?.command?.name !== 'usage') return [];
+  const quota = {};
+  for (const group of response.command.data?.groups ?? []) {
+    for (const bucket of group?.buckets ?? []) {
+      if (typeof bucket?.id === 'string') quota[bucket.id] = bucket;
+    }
+  }
+  return parseGeminiLimits({ quota }, capturedAt);
+}
+
 async function readGemini(storagePath, signal) {
   const file = path.join(storagePath, snapshotName);
   let snapshot;
@@ -72,4 +84,4 @@ if (require.main === module) {
   capture().catch(() => { process.exitCode = 1; });
 }
 
-module.exports = { parseGeminiLimits, readGemini };
+module.exports = { parseAntigravityUsage, parseGeminiLimits, readGemini };

@@ -6,7 +6,8 @@ const path = require('node:path');
 const { execFile } = require('node:child_process');
 const { once } = require('node:events');
 const { parseCopilotLimits, readCopilot } = require('../src/copilot');
-const { parseGeminiLimits, readGemini } = require('../src/gemini');
+const { parseAntigravityUsage, parseGeminiLimits, readGemini } = require('../src/gemini');
+const { findExecutable, readGeminiCli } = require('../src/providers');
 const { kiloTokenKey, fetchKiloBalance, readKilo } = require('../src/kilo');
 
 test('Gemini reads only percentage-based, enabled Gemini buckets', () => {
@@ -23,6 +24,45 @@ test('Gemini reads only percentage-based, enabled Gemini buckets', () => {
     { label: '5h', used: 50, resetsAt: captured + 60_000 },
     { label: 'Weekly', used: 25, resetsAt: reset }
   ]);
+});
+
+const agyUsage = {
+  status: 'SUCCESS',
+  command: { name: 'usage', data: { groups: [
+    { name: 'Gemini Models', buckets: [
+      { id: 'gemini-weekly', window: 'weekly', remaining_fraction: 0.75, reset_time: '2026-12-19T07:33:43Z' },
+      { id: 'gemini-5h', window: '5h', remaining_fraction: 0, reset_time: '2026-12-12T12:33:43Z' }
+    ] },
+    { name: 'Claude and GPT models', buckets: [
+      { id: '3p-weekly', window: 'weekly', remaining_fraction: 1 },
+      { id: '3p-5h', window: '5h', remaining_fraction: 1 }
+    ] }
+  ] } }
+};
+
+test('Antigravity CLI usage reports only Gemini model quota', () => {
+  assert.deepEqual(parseAntigravityUsage(agyUsage), [
+    { label: '5h', used: 100, resetsAt: Date.parse('2026-12-12T12:33:43Z') },
+    { label: 'Weekly', used: 25, resetsAt: Date.parse('2026-12-19T07:33:43Z') }
+  ]);
+  assert.deepEqual(parseAntigravityUsage({ status: 'ERROR', command: agyUsage.command }), []);
+  assert.deepEqual(parseAntigravityUsage({ status: 'SUCCESS', command: { name: 'chat' } }), []);
+});
+
+test('Gemini usage runs agy usage --json', { skip: process.platform === 'win32' }, async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'ai-usage-agy-test-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const agy = path.join(directory, 'agy');
+  await fs.writeFile(agy, [
+    '#!/bin/sh',
+    '[ "$1 $2" = "usage --json" ] || exit 2',
+    `printf '%s' '${JSON.stringify(agyUsage)}'`
+  ].join('\n'), { mode: 0o700 });
+  assert.equal(await findExecutable('gemini', agy), agy);
+  assert.deepEqual((await readGeminiCli(agy)).map(window => window.label), ['5h', 'Weekly']);
+
+  await fs.writeFile(agy, '#!/bin/sh\necho "Not currently signed in." >&2\nexit 1\n', { mode: 0o700 });
+  await assert.rejects(readGeminiCli(agy), /agy login/);
 });
 
 test('Antigravity status-line bridge stores quota without session metadata', async t => {

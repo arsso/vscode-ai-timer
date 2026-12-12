@@ -1,6 +1,6 @@
 const vscode = require('vscode');
 const { MINUTE, countdown } = require('./limits');
-const { findExecutable, readClaude, readCodex } = require('./providers');
+const { findExecutable, readClaude, readCodex, readGeminiCli } = require('./providers');
 const { connectCopilot, readCopilot } = require('./copilot');
 const { readGemini } = require('./gemini');
 const { kiloTokenKey, fetchKiloBalance, readKilo } = require('./kilo');
@@ -115,7 +115,18 @@ function activate(context) {
     { id: 'codex', name: 'Codex', icon: 'ai-usage-codex', read: cliReader('codex', 'openai.chatgpt', readCodex) },
     {
       id: 'gemini', name: 'Gemini', icon: 'ai-usage-gemini', weekly: true,
-      read: (_, signal) => readGemini(storagePath, signal),
+      read: async (config, signal) => {
+        const configuredPath = config.get('geminiPath');
+        let executable;
+        try {
+          executable = await findExecutable('gemini', configuredPath);
+        } catch (error) {
+          // Without Antigravity CLI, use the last report from the optional status-line bridge.
+          if (configuredPath) throw error;
+          try { return await readGemini(storagePath, signal); } catch { throw error; }
+        }
+        return { windows: await readGeminiCli(executable, signal) };
+      },
       setup: { label: 'Set Up Gemini', command: 'aiUsageTimer.setupGemini' }
     },
     {

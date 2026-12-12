@@ -7,13 +7,22 @@ const readline = require('node:readline');
 const { promisify } = require('node:util');
 const { version } = require('../package.json');
 const { parseClaudeLimits, parseCodexLimits } = require('./limits');
+const { parseAntigravityUsage } = require('./gemini');
 
 const run = promisify(execFile);
 const TIMEOUT = 20_000;
 
+const CLIS = {
+  claude: { command: 'claude', name: 'Claude Code' },
+  codex: { command: 'codex', name: 'Codex' },
+  // The Antigravity CLI installer puts agy in ~/.gemini/bin, which is not always on the PATH of VS Code.
+  gemini: { command: 'agy', name: 'Antigravity CLI', paths: [path.join(os.homedir(), '.gemini', 'bin')] }
+};
+
 async function findExecutable(provider, configuredPath, extensionPath) {
+  const cli = CLIS[provider];
   const windows = process.platform === 'win32';
-  const executable = windows ? `${provider}.exe` : provider;
+  const executable = windows ? `${cli.command}.exe` : cli.command;
   const arch = { arm64: 'aarch64', x64: 'x86_64' }[process.arch];
   const platform = { darwin: 'macos', linux: 'linux', win32: 'windows' }[process.platform];
   const bundled = provider === 'claude'
@@ -26,7 +35,7 @@ async function findExecutable(provider, configuredPath, extensionPath) {
   ];
   const candidates = configuredPath
     ? [configuredPath]
-    : [...pathEntries, ...commonPaths].filter(dir => path.isAbsolute(dir))
+    : [...pathEntries, ...commonPaths, ...(cli.paths ?? [])].filter(dir => path.isAbsolute(dir))
       .map(dir => path.join(dir, executable));
   if (!configuredPath && extensionPath) candidates.push(path.join(extensionPath, bundled));
 
@@ -39,10 +48,10 @@ async function findExecutable(provider, configuredPath, extensionPath) {
       // Check the next location.
     }
   }
-  const name = provider === 'claude' ? 'Claude Code' : 'Codex';
+  const name = cli.name.endsWith(' CLI') ? cli.name : `${cli.name} CLI`;
   throw new Error(configuredPath
     ? `Set aiUsageTimer.${provider}Path to a valid absolute executable path.`
-    : `${name} CLI was not found. Install it or set aiUsageTimer.${provider}Path.`);
+    : `${name} was not found. Install it or set aiUsageTimer.${provider}Path.`);
 }
 
 async function readClaude(executable, signal) {
@@ -142,4 +151,26 @@ async function readCodex(executable, signal) {
   return windows;
 }
 
-module.exports = { findExecutable, readClaude, readCodex };
+async function readGeminiCli(executable, signal) {
+  let response;
+  try {
+    const { stdout } = await run(executable, ['usage', '--json'], {
+      cwd: os.tmpdir(),
+      env: { ...process.env, NO_COLOR: '1' },
+      signal, timeout: TIMEOUT, maxBuffer: 512 * 1024, windowsHide: true
+    });
+    response = JSON.parse(stdout);
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    if (error.killed) throw new Error('Antigravity CLI timed out.');
+    if (/not (?:currently )?signed in|sign in|log ?in|authenticat/i.test(`${error.stdout ?? ''}${error.stderr ?? ''}`)) {
+      throw new Error('Sign in to Antigravity by running agy login in a terminal.');
+    }
+    throw new Error('Antigravity CLI usage failed. Run agy usage in a terminal to check your login and CLI version.');
+  }
+  const windows = parseAntigravityUsage(response);
+  if (!windows.length) throw new Error('Antigravity CLI did not report a Gemini quota. Run agy usage in a terminal.');
+  return windows;
+}
+
+module.exports = { findExecutable, readClaude, readCodex, readGeminiCli };
